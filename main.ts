@@ -9,7 +9,7 @@
 // for /bot and /output:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
@@ -22,3 +22,11 @@ try {
   console.error(`BOUNTY.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
   process.exit(1);
 }
+
+// The gate reads the bounties from /output/BOUNTY.json and looks each one up in
+// make.fun's own database; this entry names the bounties @you-hi launched through
+// the sponsor flow, each charging an entry fee.
+const named = JSON.parse(readFileSync(join(OUTPUT_DIR, 'BOUNTY.json'), 'utf8')) as {
+  bounties?: string[];
+};
+console.log(`BOUNTY.json copied to ${OUTPUT_DIR}; it names ${named.bounties?.length ?? 0} bounties.`);
